@@ -1,0 +1,48 @@
+
+services:
+    app:
+        image: php:8.1-fpm
+        container_name: laravel_app
+        volumes:
+            - ../:/var/www/html
+        working_dir: /var/www/html
+        networks:
+            - laravel-network
+        ports:
+            - "5175:5173"
+
+    # Web Server
+    webserver:
+        image: nginx:alpine
+        container_name: webserver123
+        restart: always
+        tty: true
+        ports:
+            - "8084:80"
+            # - "443:443"
+        volumes:
+            - ./nginx:/etc/nginx/conf.d/
+            - ../:/var/www
+        networks:
+            - laravel-network
+
+    db:
+        image: postgres:latest
+        container_name: postgres_db
+        environment:
+            POSTGRES_DB: postgres
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD:
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        ports:
+            - "5432:5432"  # Порт для доступа к PostgreSQL
+        networks:
+            - laravel-network
+
+volumes:
+    pgdata:  # Этот том будет использоваться для хранения данных PostgreSQL
+
+networks:
+    laravel-network:  # Убедитесь, что имя сети совпадает
+        driver: bridge
